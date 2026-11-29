@@ -1,0 +1,25 @@
+# Biblioteca Lumen: FrontEnd Angular + microservicio biblioteca-ms (Oracle Cloud)
+# Requisitos: carpeta ./wallet con el Wallet de Oracle y archivo .env (ver .env.example)
+services:
+  biblioteca-ms:
+    build: ./biblioteca-ms
+    image: ${DOCKERHUB_USER:-biblioteca}/biblioteca-ms:1.1.0
+    ports:
+      - "8080:8080"
+    environment:
+      DB_TNS_NAME: ${DB_TNS_NAME:-foros_tp}
+      DB_WALLET_PATH: /app/wallet
+      DB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ./wallet:/app/wallet:ro
+    restart: unless-stopped
+
+  biblioteca-web:
+    build: ./biblioteca-web
+    image: ${DOCKERHUB_USER:-biblioteca}/biblioteca-web:1.0.0
+    ports:
+      - "4300:80"
+    # nginx reenvia /api/libros al contenedor biblioteca-ms por la red interna de Docker
+    depends_on:
+      - biblioteca-ms
+    restart: unless-stopped
