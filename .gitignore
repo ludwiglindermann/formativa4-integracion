@@ -1,0 +1,28 @@
+# Credenciales y Wallet de Oracle: nunca a Git
+db-local.properties
+wallet/
+Wallet_*/
+*.sso
+*.p12
+*.jks
+
+# Maven
+target/
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.env
+
+# Angular
+node_modules/
+biblioteca-web/dist/
+biblioteca-web/.angular/
+biblioteca-web/coverage/
+
+# Entregas comprimidas (se suben al AVA, no a Git)
+Exp*_S*_*.zip
