@@ -1,0 +1,68 @@
+/* ===== Identidad visual de Biblioteca Lumen ===== */
+:root {
+  --lumen-verde: #1f4e46;
+  --lumen-verde-claro: #2f6b60;
+  --lumen-papel: #fbf7ef;
+  --lumen-crema: #f3e3c2;
+  --lumen-acento: #c8861a;
+  --lumen-tinta: #2b2620;
+  --bs-body-bg: var(--lumen-papel);
+  --bs-body-color: var(--lumen-tinta);
+  --bs-primary: var(--lumen-verde);
+  --bs-primary-rgb: 31, 78, 70;
+  --bs-link-color: var(--lumen-verde);
+  --bs-link-hover-color: var(--lumen-verde-claro);
+}
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+h1, h2, .marca, .display-6 { font-family: Georgia, "Times New Roman", serif; }
+
+.barra { background: var(--lumen-verde); }
+.barra .marca { color: #fff; font-size: 1.25rem; }
+.barra .nav-link { color: rgba(255, 255, 255, .85); }
+.barra .nav-link.active, .barra .nav-link:hover { color: #fff; }
+.barra .navbar-toggler { border-color: rgba(255, 255, 255, .5); }
+.barra .navbar-toggler-icon { filter: invert(1); }
+
+.btn-primary { --bs-btn-bg: var(--lumen-verde); --bs-btn-border-color: var(--lumen-verde);
+  --bs-btn-hover-bg: var(--lumen-verde-claro); --bs-btn-hover-border-color: var(--lumen-verde-claro); }
+.btn-outline-primary { --bs-btn-color: var(--lumen-verde); --bs-btn-border-color: var(--lumen-verde);
+  --bs-btn-hover-bg: var(--lumen-verde); --bs-btn-hover-border-color: var(--lumen-verde); }
+.btn-acento { background: var(--lumen-acento); color: #fff; border: none; font-weight: 600; }
+.btn-acento:hover, .btn-acento:focus { background: #a96f12; color: #fff; }
+.text-acento { color: var(--lumen-acento) !important; }
+
+.portada { background: linear-gradient(120deg, var(--lumen-verde), var(--lumen-verde-claro)); color: #fff; }
+.portada code { color: var(--lumen-crema); }
+.dato { background: rgba(255, 255, 255, .12); border-radius: .75rem; padding: .75rem; text-align: center; }
+.dato span { display: block; font-size: 2rem; font-weight: 700; color: var(--lumen-crema); line-height: 1.1; }
+
+.tarjeta { background: #fff; border-radius: .75rem; box-shadow: 0 2px 10px rgba(43, 38, 32, .08);
+  overflow: hidden; transition: transform .15s, box-shadow .15s; display: flex; }
+.tarjeta:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(43, 38, 32, .14); }
+.tarjeta .lomo { height: 6px; background: linear-gradient(90deg, var(--lumen-acento), var(--lumen-crema)); }
+.tarjeta .titulo a { color: var(--lumen-tinta); text-decoration: none; }
+.tarjeta .titulo a:hover { color: var(--lumen-verde); text-decoration: underline; }
+.badge.genero { background: var(--lumen-crema); color: var(--lumen-verde); font-weight: 600; }
+
+.panel { background: #fff; border-radius: .75rem; box-shadow: 0 2px 10px rgba(43, 38, 32, .08); }
+.portada-libro { aspect-ratio: 2 / 3; border-radius: .5rem .75rem .75rem .5rem; color: var(--lumen-crema);
+  background: linear-gradient(135deg, var(--lumen-verde), var(--lumen-verde-claro));
+  border-left: 10px solid var(--lumen-acento); display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 1rem; padding: 1rem; text-align: center; font-family: Georgia, serif; font-size: 1.2rem; }
+.portada-libro i { font-size: 3rem; }
+.vacio { color: #8a7f70; }
+.pie { background: var(--lumen-tinta); color: #d8cfbf; font-size: .9rem; }
+.toast-container { z-index: 1090; }
+
+/* ===== Responsivo: 3 tamaños ===== */
+@media (max-width: 575.98px) {           /* Móvil */
+  .display-6 { font-size: 1.6rem; }
+  .dato span { font-size: 1.5rem; }
+  .portada-libro { max-width: 200px; margin: 0 auto; }
+}
+@media (min-width: 576px) and (max-width: 991.98px) {   /* Tablet */
+  .portada-libro { max-width: 240px; }
+}
+@media (min-width: 992px) {             /* Escritorio */
+  .tarjeta .titulo { min-height: 2.6em; }
+}
