@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ErrorApi, LibroApiService } from './libro-api.service';
+import { ErrorApi, ErrorApiDesde, LibroApiService } from './libro-api.service';
 
 describe('LibroApiService', () => {
   let api: LibroApiService;
@@ -50,7 +50,7 @@ describe('LibroApiService', () => {
   it('DELETE /api/libros/{id} elimina el libro', async () => {
     const promesa = api.eliminar(1);
     http.expectOne({ method: 'DELETE', url: '/api/libros/1' }).flush(null, { status: 204, statusText: 'No Content' });
-    await expect(promesa).resolves.toBeNull();
+    await expectAsync(promesa).toBeResolved();
   });
 
   it('convierte un 400 del microservicio en ErrorApi con los errores por campo', async () => {
@@ -81,4 +81,33 @@ describe('LibroApiService', () => {
     expect(error.sinConexion).toBe(true);
     expect(error.message).toContain('No se pudo conectar');
   });
+
+  it('responde un error del servidor (500) con su mensaje', async () => {
+    const promesa = api.obtener(1);
+    http.expectOne('/api/libros/1').flush({ estado: 500, error: 'Ocurrio un error inesperado' }, { status: 500, statusText: 'Server Error' });
+    const error = await promesa.catch(e => e) as ErrorApi;
+    expect(error.estado).toBe(500);
+    expect(error.message).toBe('Ocurrio un error inesperado');
+  });
+
+  it('usa un mensaje genérico si el error del servidor no trae cuerpo JSON', async () => {
+    const promesa = api.obtener(1);
+    http.expectOne('/api/libros/1').flush('texto', { status: 500, statusText: 'Server Error' });
+    const error = await promesa.catch(e => e) as ErrorApi;
+    expect(error.message).toBe('El microservicio respondió con un error (500).');
+  });
 });
+
+describe('ErrorApiDesde', () => {
+  it('reutiliza un ErrorApi ya procesado', () => {
+    const original = new ErrorApi(404, 'No se encontro el libro con ID 9');
+    expect(ErrorApiDesde(original)).toBe(original);
+  });
+
+  it('convierte cualquier otro error en un error de conexión', () => {
+    const error = ErrorApiDesde(new Error('x'));
+    expect(error.estado).toBe(0);
+    expect(error.sinConexion).toBeTrue();
+  });
+});
+

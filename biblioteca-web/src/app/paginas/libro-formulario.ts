@@ -60,7 +60,7 @@ export const GENEROS_SUGERIDOS = ['Novela', 'Cuento', 'Poesía', 'Ensayo', 'Real
                   </div>
                 </div>
                 <div class="d-flex flex-column flex-sm-row gap-2 mt-4">
-                  <button class="btn btn-acento" type="submit" [disabled]="guardando()">
+                  <button class="btn btn-acento" type="submit" [disabled]="guardando() || form.disabled">
                     @if (guardando()) { <span class="spinner-border spinner-border-sm me-1"></span> }
                     <i class="bi bi-check-lg me-1"></i>{{ esEdicion() ? 'Guardar cambios' : 'Agregar libro' }}
                   </button>
@@ -87,7 +87,8 @@ export class LibroFormulario implements OnInit {
   readonly guardando = signal(false);
   readonly error = signal('');
   readonly camposServidor = signal<Record<string, string>>({});
-  readonly generos = computed(() => [...new Set([...GENEROS_SUGERIDOS, ...this.facade.generos()])].sort());
+  readonly generos = computed(() =>
+    [...new Set([...GENEROS_SUGERIDOS, ...this.facade.generos()])].sort((a, b) => a.localeCompare(b)));
 
   readonly form = this.fb.group({
     titulo: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(200), sinSoloEspacios]],
@@ -97,8 +98,14 @@ export class LibroFormulario implements OnInit {
   });
   readonly c = this.form.controls;
 
-  async ngOnInit(): Promise<void> {
-    if (!this.esEdicion()) return;
+  ngOnInit(): void {
+    if (this.esEdicion()) {
+      void this.cargarLibro();
+    }
+  }
+
+  /** Modo edicion: trae el libro desde el microservicio y lo carga en el formulario. */
+  private async cargarLibro(): Promise<void> {
     this.cargando.set(true);
     const r = await this.facade.obtener(Number(this.id()));
     this.cargando.set(false);
