@@ -93,6 +93,16 @@ class LibroControllerTest {
     }
 
     @Test
+    void postConAnioFuturoOTextosMuyCortosResponde400() throws Exception {
+        mvc.perform(post("/api/libros").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"titulo\":\"R\",\"autor\":\"Jo\",\"anioPublicacion\":3000,\"genero\":\"Novela\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.titulo").exists())
+                .andExpect(jsonPath("$.campos.autor").exists())
+                .andExpect(jsonPath("$.campos.anioPublicacion").exists());
+    }
+
+    @Test
     void putActualizaElLibro() throws Exception {
         when(libroService.actualizar(eq(1L), any(LibroRequest.class))).thenReturn(ficciones);
 
