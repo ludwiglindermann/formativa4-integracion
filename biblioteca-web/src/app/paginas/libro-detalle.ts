@@ -55,7 +55,12 @@ export class LibroDetalle implements OnInit {
   readonly confirmando = signal(false);
   readonly eliminando = signal(false);
 
-  async ngOnInit(): Promise<void> {
+  ngOnInit(): void {
+    void this.cargar();
+  }
+
+  /** Trae el libro desde el microservicio (GET /api/libros/{id}). */
+  private async cargar(): Promise<void> {
     const r = await this.facade.obtener(Number(this.id()));
     this.libro.set(r.dato ?? null);
     this.error.set(r.mensaje);

@@ -24,7 +24,7 @@ export class LibrosFacade {
   private readonly _libros = signal<Libro[]>([]);
   readonly libros = this._libros.asReadonly();
   readonly cargando = signal(false);
-  /** Mensaje cuando el microservicio no responde; null si todo esta bien */
+  /** Mensaje cuando no se pudo cargar el catalogo (sin conexion o error del servidor); null si todo esta bien */
   readonly errorConexion = signal<string | null>(null);
 
   // ----- Filtros del catalogo -----

@@ -65,6 +65,9 @@ export class LibroApiService {
 
 /** Convierte un error de HttpClient en un ErrorApi con un mensaje entendible. */
 export function ErrorApiDesde(e: unknown): ErrorApi {
+  if (e instanceof ErrorApi) {
+    return e; // ya fue procesado: se conserva el mensaje original del microservicio
+  }
   if (!(e instanceof HttpErrorResponse)) {
     return new ErrorApi(0, 'No se pudo conectar con el microservicio de libros.');
   }
