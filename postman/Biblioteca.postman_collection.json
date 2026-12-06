@@ -103,7 +103,15 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Responde 200', function () { pm.response.to.have.status(200); });"
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Devuelve los datos enviados', () => {",
+              "    const enviado = JSON.parse(pm.request.body.raw);",
+              "    const libro = pm.response.json();",
+              "    pm.expect(libro.titulo).to.eql(enviado.titulo);",
+              "    pm.expect(libro.autor).to.eql(enviado.autor);",
+              "    pm.expect(libro.anioPublicacion).to.eql(enviado.anioPublicacion);",
+              "    pm.expect(libro.genero).to.eql(enviado.genero);",
+              "});"
             ]
           }
         }
@@ -122,7 +130,10 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Responde 200', function () { pm.response.to.have.status(200); });"
+              "pm.test('Responde 200', () => pm.response.to.have.status(200));",
+              "pm.test('Los cambios quedaron guardados en Oracle', () => {",
+              "    pm.expect(pm.response.json().titulo).to.eql(\"Rayuela (edici\\u00f3n conmemorativa)\");",
+              "});"
             ]
           }
         }
@@ -146,6 +157,25 @@
           }
         }
       ]
+    },
+    {
+      "name": "GET - Libro eliminado ya no existe (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Despues de eliminar, el libro responde 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/{{libroId}}"
+      }
     },
     {
       "name": "Error 404 - Libro inexistente",
@@ -188,11 +218,41 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test('Responde 400', function () { pm.response.to.have.status(400); });"
+              "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+              "pm.test('Indica los campos con error', () => pm.expect(pm.response.json().campos).to.be.an('object').that.is.not.empty);"
             ]
           }
         }
       ]
+    },
+    {
+      "name": "Error 400 - Año futuro (misma regla que Angular)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Responde 400', () => pm.response.to.have.status(400));",
+              "pm.test('El error es del año de publicacion', () => pm.expect(pm.response.json().campos).to.have.property('anioPublicacion'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Libro del futuro\",\n  \"autor\": \"Autor de prueba\",\n  \"anioPublicacion\": 3000,\n  \"genero\": \"Novela\"\n}"
+        },
+        "url": "{{baseUrl}}"
+      }
     }
   ]
 }

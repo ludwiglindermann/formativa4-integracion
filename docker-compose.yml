@@ -3,7 +3,7 @@
 services:
   biblioteca-ms:
     build: ./biblioteca-ms
-    image: ${DOCKERHUB_USER:-biblioteca}/biblioteca-ms:1.1.0
+    image: ${DOCKERHUB_USER:-biblioteca}/biblioteca-ms:1.2.0
     ports:
       - "8080:8080"
     environment:
@@ -12,14 +12,22 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
     volumes:
       - ./wallet:/app/wallet:ro
+    # Healthcheck: el contenedor queda "healthy" cuando el microservicio responde en el puerto 8080
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/localhost/8080' || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 20s
     restart: unless-stopped
 
   biblioteca-web:
     build: ./biblioteca-web
-    image: ${DOCKERHUB_USER:-biblioteca}/biblioteca-web:1.0.0
+    image: ${DOCKERHUB_USER:-biblioteca}/biblioteca-web:1.1.0
     ports:
       - "4300:80"
     # nginx reenvia /api/libros al contenedor biblioteca-ms por la red interna de Docker
     depends_on:
-      - biblioteca-ms
+      biblioteca-ms:
+        condition: service_healthy   # espera a que el microservicio este listo
     restart: unless-stopped

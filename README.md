@@ -79,14 +79,51 @@ docker compose push        # opcional: publica las imágenes en Docker Hub
 | biblioteca-web | http://localhost:4300 |
 | biblioteca-ms | http://localhost:8080/api/libros |
 
-## 4. Pruebas
+## 4. Pruebas unitarias, cobertura y SonarQube (Semana 7)
+
+### FrontEnd (Karma + Jasmine + Istanbul)
 
 ```bash
-cd biblioteca-ms  && mvn test                                  # pruebas JUnit + Mockito del servicio y del controlador
-cd biblioteca-web && npx ng test --watch=false --coverage      # 24 pruebas Vitest + reporte de cobertura
+cd biblioteca-web
+npm install
+npm test             # abre Chrome y vuelve a ejecutar las pruebas al guardar cambios
+npm run test:ci      # una sola ejecución sin ventana + reporte de cobertura
 ```
 
-Postman: importar `postman/Biblioteca.postman_collection.json`.
+- **68 pruebas** (servicios, fachada, validadores, componentes, páginas y rutas).
+- Cobertura: **100 % de líneas y sentencias, 96 % de ramas, 100 % de funciones**.
+- `karma.conf.js` exige al menos **80 %** en las 4 métricas: si baja, `npm run test:ci` falla.
+- Reportes: `coverage/biblioteca-web/index.html` (para el navegador) y `coverage/biblioteca-web/lcov.info` (para SonarQube).
+
+### SonarQube local
+
+```bash
+# 1. Levantar SonarQube (desde la raíz del proyecto)
+docker compose -f docker-compose.sonarqube.yml up -d
+#    http://localhost:9000 → usuario admin / clave admin (la primera vez pide cambiarla)
+#    My Account → Security → Generate Token (tipo "Global Analysis Token")
+
+# 2. Analizar el FrontEnd (desde biblioteca-web)
+npm run test:ci
+set SONAR_TOKEN=el_token_generado        # PowerShell: $env:SONAR_TOKEN="el_token_generado"
+npm run sonar
+```
+
+La configuración está en `biblioteca-web/sonar-project.properties` (proyecto `biblioteca-web`,
+fuentes en `src`, pruebas `*.spec.ts`, cobertura desde `coverage/biblioteca-web/lcov.info`).
+El token **no** se guarda en el archivo: se entrega con la variable `SONAR_TOKEN`.
+
+### BackEnd (JUnit 5 + Mockito)
+
+```bash
+cd biblioteca-ms && mvn test
+# sin Maven instalado:  docker run --rm -v "${PWD}:/app" -w /app maven:3.9-eclipse-temurin-17 mvn -q test
+```
+
+### Postman
+
+`postman/Biblioteca.postman_collection.json`: 10 peticiones con pruebas automáticas (incluye verificar
+los datos después de actualizar, el 404 después de eliminar y el rechazo de un año futuro).
 
 ## Usar el arquetipo (versión 1.1.0)
 
@@ -100,7 +137,8 @@ mvn archetype:generate -DarchetypeGroupId=cl.duoc.arquetipos -DarchetypeArtifact
 ## Versionado (Git)
 
 Ramas `main` y `develop`, y una rama `feature/*` por funcionalidad, unidas con `--no-ff`:
-`feature/arquetipo-docker`, `feature/microservicio-docker-pruebas`, `feature/frontend-angular`, `feature/docker-compose`.
-Tag de la entrega: `v1.0.0`.
+`feature/arquetipo-docker`, `feature/microservicio-docker-pruebas`, `feature/frontend-angular`, `feature/docker-compose`,
+`feature/pruebas-karma-sonarqube` y `feature/mejoras-feedback`.
+Tags: `v1.0.0` (Formativa 4) y `v1.1.0` (Formativa 5: pruebas con Karma y SonarQube).
 
 > Seguridad: `wallet/`, `db-local.properties` y `.env` están en `.gitignore` y nunca se suben ni se muestran.

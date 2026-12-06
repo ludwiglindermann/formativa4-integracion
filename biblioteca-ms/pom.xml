@@ -13,7 +13,7 @@
 
     <groupId>cl.duoc</groupId>
     <artifactId>biblioteca-ms</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0</version>
     <name>biblioteca-ms</name>
     <description>Microservicio generado con microservicio-crud-archetype</description>
 
